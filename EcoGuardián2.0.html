@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoGuardián2.0</title>
+<style>
+  :root{
+    --verde:#1b7a4b;
+    --verde-oscuro:#0f4d2e;
+    --verde-claro:#e6f4ec;
+    --tierra:#8a5a2b;
+    --texto:#1f2a24;
+    --gris:#6b7a72;
+    --borde:#d5e3db;
+    --blanco:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI',Arial,Helvetica,sans-serif;
+    background:var(--verde-claro);
+    color:var(--texto);
+    line-height:1.5;
+    padding-bottom:40px;
+  }
+  header{
+    background:var(--verde);
+    color:var(--blanco);
+    padding:18px 16px 14px;
+    text-align:center;
+  }
+  header h1{font-size:1.5rem;letter-spacing:.5px;}
+  header p{font-size:.85rem;opacity:.9;margin-top:4px;}
+  .contenedor{max-width:900px;margin:0 auto;padding:0 14px;}
+
+  .regiones{
+    display:flex;flex-wrap:wrap;gap:8px;
+    justify-content:center;margin:16px 0;
+  }
+  .regiones button{
+    border:2px solid var(--verde);
+    background:var(--blanco);
+    color:var(--verde-oscuro);
+    padding:8px 14px;border-radius:20px;
+    font-size:.85rem;cursor:pointer;
+    transition:.2s;
+  }
+  .regiones button:hover{background:var(--verde-claro);}
+  .regiones button.activa{
+    background:var(--verde);color:var(--blanco);
+  }
+
+  .panel{
+    background:var(--blanco);
+    border:1px solid var(--borde);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:16px;
+  }
+  .panel h2{
+    font-size:1rem;color:var(--verde-oscuro);
+    margin-bottom:10px;
+  }
+  .nivel-fila{
+    display:flex;justify-content:space-between;
+    font-size:.9rem;margin-bottom:6px;
+  }
+  .barra{
+    height:14px;background:var(--verde-claro);
+    border-radius:10px;overflow:hidden;
+    border:1px solid var(--borde);
+  }
+  .barra span{
+    display:block;height:100%;
+    background:linear-gradient(90deg,#2fa86a,#1b7a4b);
+    width:0%;transition:width .4s ease;
+  }
+  .puntos{
+    text-align:right;font-size:.85rem;
+    color:var(--gris);margin-top:6px;
+  }
+
+  .metricas{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;margin-bottom:16px;
+  }
+  .metrica{
+    background:var(--blanco);
+    border:1px solid var(--borde);
+    border-radius:12px;
+    padding:12px 8px;
+    text-align:center;
+  }
+  .metrica .valor{
+    font-size:1.25rem;font-weight:bold;
+    color:var(--verde);
+  }
+  .metrica .etiqueta{
+    font-size:.72rem;color:var(--gris);
+    text-transform:uppercase;letter-spacing:.4px;
+    margin-top:2px;
+  }
+
+  .tabs{
+    display:flex;gap:6px;margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .tabs button{
+    flex:1;min-width:90px;
+    padding:10px 8px;border:none;
+    border-radius:10px 10px 0 0;
+    background:#cfe6d9;color:var(--verde-oscuro);
+    font-size:.85rem;cursor:pointer;
+  }
+  .tabs button.activa{
+    background:var(--blanco);
+    font-weight:bold;
+    border-bottom:3px solid var(--verde);
+  }
+  .vista{display:none;}
+  .vista.activa{display:block;}
+
+  .mision{
+    background:var(--blanco);
+    border:1px solid var(--borde);
+    border-left:5px solid var(--verde);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:10px;
+    display:flex;justify-content:space-between;
+    align-items:center;gap:12px;
+  }
+  .mision .info{flex:1;}
+  .mision .titulo{font-weight:bold;font-size:.95rem;}
+  .mision .detalle{font-size:.8rem;color:var(--gris);margin-top:2px;}
+  .mision .pts{
+    font-size:.8rem;color:var(--tierra);
+    font-weight:bold;margin-top:4px;
+  }
+  .mision button{
+    border:none;border-radius:8px;
+    padding:8px 14px;cursor:pointer;
+    background:var(--verde);color:var(--blanco);
+    font-size:.8rem;white-space:nowrap;
+  }
+  .mision button:disabled{
+    background:#b9c9c0;cursor:default;
+  }
+  .mision.hecha{
+    border-left-color:#9fb3a8;
+    opacity:.75;
+  }
+
+  .especie{
+    background:var(--blanco);
+    border:1px solid var(--borde);
+    border-radius:12px;
+    padding:14px;margin-bottom:10px;
+  }
+  .especie h3{
+    font-size:1rem;color:var(--verde-oscuro);
+  }
+  .especie .cientifico{
+    font-style:italic;font-size:.8rem;color:var(--gris);
+  }
+  .especie p{font-size:.85rem;margin-top:6px;}
+  .etiqueta-estado{
+    display:inline-block;margin-top:8px;
+    font-size:.72rem;padding:3px 10px;
+    border-radius:12px;background:#fdeaea;
+    color:#a33;font-weight:bold;
+  }
+
+  .logro{
+    background:var(--blanco);
+    border:1px solid var(--borde);
+    border-radius:10px;
+    padding:12px 14px;margin-bottom:8px;
+    display:flex;align-items:center;gap:12px;
+    opacity:.45;
+  }
+  .logro.obtenido{opacity:1;border-color:var(--verde);}
+  .logro .icono{font-size:1.4rem;}
+  .logro .nombre{font-weight:bold;font-size:.9rem;}
+  .logro .cond{font-size:.78rem;color:var(--gris);}
+
+  .impacto p{font-size:.88rem;line-height:1.7;}
+
+  #aviso{
+    position:fixed;left:50%;bottom:24px;
+    transform:translateX(-50%) translateY(120%);
+    background:var(--verde-oscuro);color:#fff;
+    padding:10px 20px;border-radius:22px;
+    font-size:.85rem;transition:transform .3s;
+    z-index:50;
+    max-width:90%;text-align:center;
+  }
+  #aviso.visible{transform:translateX(-50%) translateY(0);}
+
+  footer{
+    text-align:center;font-size:.75rem;
+    color:var(--gris);margin-top:24px;
+  }
+  @media(max-width:520px){
+    .metricas{grid-template-columns:1fr;}
+    .mision{flex-direction:column;align-items:flex-start;}
+    .mision button{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 EcoGuardián 2.0</h1>
+  <p>Tus acciones diarias protegen especies en peligro</p>
+</header>
+
+<div class="contenedor">
+
+  <div class="regiones" id="regiones"></div>
+
+  <div class="panel">
+    <h2 id="nombreNivel">Guardián principiante</h2>
+    <div class="nivel-fila">
+      <span id="textoNivel">Nivel 1 de 5</span>
+      <span id="misionesHechas">0 misiones</span>
+    </div>
+    <div class="barra"><span id="barraProgreso"></span></div>
+    <div class="puntos"><span id="puntosTotales">0</span> puntos</div>
+    <div class="puntos">🔥 Racha: <span id="racha">0</span> días seguidos</div>
+  </div>
+
+  <div class="metricas">
+    <div class="metrica">
+      <div class="valor" id="mPlastico">0 g</div>
+      <div class="etiqueta">Plástico evitado</div>
+    </div>
+    <div class="metrica">
+      <div class="valor" id="mAgua">0 L</div>
+      <div class="etiqueta">Agua ahorrada</div>
+    </div>
+    <div class="metrica">
+      <div class="valor" id="mCo2">0 kg</div>
+      <div class="etiqueta">CO₂ evitado</div>
+    </div>
+  </div>
+
+  <div class="panel impacto">
+    <h2>Tu impacto en el mundo real</h2>
+    <p id="impactoReal"></p>
+  </div>
+
+  <div class="tabs">
+    <button class="activa" data-vista="misiones">Misiones</button>
+    <button data-vista="especies">Especies</button>
+    <button data-vista="logros">Logros</button>
+  </div>
+
+  <div class="vista activa" id="vista-misiones"></div>
+  <div class="vista" id="vista-especies"></div>
+  <div class="vista" id="vista-logros"></div>
+
+  <footer>EcoGuardián 2.0 · Prototipo de software</footer>
+</div>
+
+<div id="aviso"></div>
+
+<script>
+/* ==========================================================
+   1. DATOS BASE
+   ========================================================== */
+
+const REGIONES = ["México", "Brasil", "África", "Asia", "Global"];
+
+const ESPECIES = {
+  "México": [
+    { nombre:"Ajolote", cientifico:"Ambystoma mexicanum",
+      habitat:"Canales de Xochimilco, CDMX",
+      amenaza:"Contaminación del agua y especies introducidas",
+      estado:"En peligro crítico" },
+    { nombre:"Jaguar", cientifico:"Panthera onca",
+      habitat:"Selvas del sureste mexicano",
+      amenaza:"Deforestación y caza furtiva",
+      estado:"En peligro" },
+    { nombre:"Guacamaya roja", cientifico:"Ara macao",
+      habitat:"Selvas tropicales del sur",
+      amenaza:"Tráfico ilegal de especies",
+      estado:"En peligro" },
+    { nombre:"Vaquita marina", cientifico:"Phocoena sinus",
+      habitat:"Alto Golfo de California",
+      amenaza:"Redes de pesca ilegal",
+      estado:"En peligro crítico" }
+  ],
+  "Brasil": [
+    { nombre:"Delfín rosado", cientifico:"Inia geoffrensis",
+      habitat:"Cuenca del Amazonas",
+      amenaza:"Contaminación de ríos y pesca",
+      estado:"En peligro" },
+    { nombre:"Tití dorado", cientifico:"Leontopithecus rosalia",
+      habitat:"Mata Atlántica",
+      amenaza:"Pérdida de hábitat",
+      estado:"En peligro" }
+  ],
+  "África": [
+    { nombre:"Elefante africano", cientifico:"Loxodonta africana",
+      habitat:"Sabanas y bosques",
+      amenaza:"Caza furtiva por el marfil",
+      estado:"En peligro" },
+    { nombre:"Rinoceronte negro", cientifico:"Diceros bicornis",
+      habitat:"Sabanas africanas",
+      amenaza:"Caza furtiva por el cuerno",
+      estado:"En peligro crítico" },
+    { nombre:"Gorila de montaña", cientifico:"Gorilla beringei beringei",
+      habitat:"Bosques de montaña",
+      amenaza:"Pérdida de hábitat y enfermedades",
+      estado:"En peligro" }
+  ],
+  "Asia": [
+    { nombre:"Tigre de Bengala", cientifico:"Panthera tigris tigris",
+      habitat:"Selvas de India y Bangladesh",
+      amenaza:"Deforestación y caza furtiva",
+      estado:"En peligro" },
+    { nombre:"Panda gigante", cientifico:"Ailuropoda melanoleuca",
+      habitat:"Bosques de bambú de China",
+      amenaza:"Pérdida de hábitat",
+      estado:"Vulnerable" },
+    { nombre:"Orangután", cientifico:"Pongo pygmaeus",
+      habitat:"Selvas de Borneo y Sumatra",
+      amenaza:"Deforestación por palma de aceite",
+      estado:"En peligro crítico" }
+  ],
+  "Global": [
+    { nombre:"Tortuga marina", cientifico:"Chelonia mydas",
+      habitat:"Océanos tropicales",
+      amenaza:"Plásticos y pesca incidental",
+      estado:"En peligro" },
+    { nombre:"Ballena azul", cientifico:"Balaenoptera musculus",
+      habitat:"Todos los océanos",
+      amenaza:"Colisiones, ruido y cambio climático",
+      estado:"En peligro" }
+  ]
+};
+
+const MISIONES = {
+  "México": [
+    { id:"mx1", titulo:"Usa botella reutilizable", detalle:"Evita una botella de plástico al día", pts:10, plastico:25, agua:0, co2:0.05, tipo:"diaria" },
+    { id:"mx2", titulo:"Separa la basura", detalle:"Separa PET, papel y orgánico", pts:15, plastico:60, agua:0, co2:0.1, tipo:"diaria" },
+    { id:"mx3", titulo:"Cuida el agua al lavar trastes", detalle:"Cierra la llave mientras enjabonas", pts:15, plastico:0, agua:20, co2:0.02, tipo:"diaria" },
+    { id:"mx4", titulo:"No uses popotes", detalle:"Rechaza el popote en bebidas", pts:8, plastico:5, agua:0, co2:0.01, tipo:"semanal" },
+    { id:"mx5", titulo:"Camina o usa bici", detalle:"Sustituye un trayecto corto en auto", pts:20, plastico:0, agua:0, co2:0.6, tipo:"semanal" }
+  ],
+  "Brasil": [
+    { id:"br1", titulo:"Rechaza bolsas de plástico", detalle:"Lleva tu bolsa de tela al mercado", pts:12, plastico:30, agua:0, co2:0.04, tipo:"diaria" },
+    { id:"br2", titulo:"Reduce el consumo de carne un día", detalle:"Sustituye una comida con proteína vegetal", pts:20, plastico:0, agua:1500, co2:2.5, tipo:"semanal" },
+    { id:"br3", titulo:"Apaga luces innecesarias", detalle:"Usa luz natural durante el día", pts:10, plastico:0, agua:0, co2:0.3, tipo:"diaria" },
+    { id:"br4", titulo:"Recolecta basura del río", detalle:"Recoge residuos en un espacio natural", pts:25, plastico:80, agua:0, co2:0.05, tipo:"semanal" }
+  ],
+  "África": [
+    { id:"af1", titulo:"Ahorra energía en casa", detalle:"Desconecta aparatos que no uses", pts:12, plastico:0, agua:0, co2:0.4, tipo:"diaria" },
+    { id:"af2", titulo:"Reutiliza cuadernos y papel", detalle:"Usa las hojas por ambos lados", pts:10, plastico:0, agua:10, co2:0.05, tipo:"diaria" },
+    { id:"af3", titulo:"Planta una especie nativa", detalle:"Siembra una planta de la región", pts:25, plastico:0, agua:0, co2:0.8, tipo:"semanal" },
+    { id:"af4", titulo:"Comparte información sobre especies", detalle:"Explica a alguien por qué están en peligro", pts:15, plastico:0, agua:0, co2:0, tipo:"diaria" }
+  ],
+  "Asia": [
+    { id:"as1", titulo:"Evita el aceite de palma", detalle:"Revisa etiquetas y elige otra opción", pts:18, plastico:0, agua:0, co2:0.5, tipo:"semanal" },
+    { id:"as2", titulo:"Lleva tu termo al café", detalle:"Evita un vaso desechable", pts:10, plastico:12, agua:5, co2:0.06, tipo:"diaria" },
+    { id:"as3", titulo:"Usa hojas digitales", detalle:"Estudia apuntes en pantalla", pts:8, plastico:0, agua:8, co2:0.03, tipo:"diaria" },
+    { id:"as4", titulo:"Repara en vez de tirar", detalle:"Arregla un objeto en lugar de comprar otro", pts:22, plastico:40, agua:30, co2:0.7, tipo:"semanal" }
+  ],
+  "Global": [
+    { id:"gl1", titulo:"Recoge plásticos de la calle", detalle:"Junta residuos en tu colonia", pts:20, plastico:100, agua:0, co2:0.05, tipo:"diaria" },
+    { id:"gl2", titulo:"Ducha corta", detalle:"Reduce tu ducha a 5 minutos", pts:15, plastico:0, agua:40, co2:0.2, tipo:"diaria" },
+    { id:"gl3", titulo:"Camina en lugar de usar auto", detalle:"Un trayecto sin motor", pts:20, plastico:0, agua:0, co2:0.6, tipo:"semanal" },
+    { id:"gl4", titulo:"Comparte EcoGuardián", detalle:"Invita a alguien a participar", pts:12, plastico:0, agua:0, co2:0, tipo:"semanal" },
+    { id:"gl5", titulo:"Apaga lo que no uses", detalle:"Luces y aparatos en desuso", pts:10, plastico:0, agua:0, co2:0.3, tipo:"diaria" }
+  ]
+};
+
+const NIVELES = [
+  { nombre:"Guardián principiante", min:0 },
+  { nombre:"Reciclador", min:50 },
+  { nombre:"Protector animal", min:100 },
+  { nombre:"Guardián global", min:250 },
+  { nombre:"Ecohéroe", min:500 }
+];
+
+const LOGROS = [
+  { id:"l1", icono:"🌱", nombre:"Primer paso", cond:"Completa tu primera misión", tipo:"misiones", valor:1 },
+  { id:"l2", icono:"♻️", nombre:"Reciclador", cond:"Completa 5 misiones", tipo:"misiones", valor:5 },
+  { id:"l3", icono:"🐾", nombre:"Protector animal", cond:"Completa 10 misiones", tipo:"misiones", valor:10 },
+  { id:"l4", icono:"⭐", nombre:"Cien puntos", cond:"Acumula 100 puntos", tipo:"puntos", valor:100 },
+  { id:"l5", icono:"🏆", nombre:"Ecohéroe", cond:"Acumula 500 puntos", tipo:"puntos", valor:500 },
+  { id:"l6", icono:"🌍", nombre:"Viajero", cond:"Visita las 5 regiones", tipo:"regiones", valor:5 }
+];
+
+const DATOS = [
+  "El ajolote puede regenerar patas, cola e incluso partes de su corazón.",
+  "La vaquita marina es el mamífero marino más pequeño del mundo: mide 1.5 m.",
+  "Un jaguar puede trepar árboles y nadar, algo raro entre los felinos.",
+  "La guacamaya roja puede vivir más de 50 años en libertad.",
+  "Solo quedan unos mil gorilas de montaña en todo el mundo.",
+  "El delfín rosado se pone más rosado cuando se emociona.",
+  "Un elefante africano bebe hasta 190 litros de agua al día.",
+  "El panda gigante pasa hasta 14 horas al día comiendo bambú.",
+  "La tortuga marina regresa a la misma playa donde nació a poner sus huevos.",
+  "La ballena azul es el animal más grande que ha existido, más que los dinosaurios."
+];
+
+/* ==========================================================
+   2. ESTADO (se recupera del navegador al abrir)
+   ========================================================== */
+
+let estado = JSON.parse(localStorage.getItem("ecoAvance")) || {
+  region: "México",
+  puntos: 0,
+  misionesHechas: [],
+  regionesVisitadas: ["México"],
+  plastico: 0,
+  agua: 0,
+  co2: 0,
+  logros: [],
+  hechasHoy: [],
+  hechasSemana: [],
+  racha: 0,
+  ultimoDia: "",
+  ultimaSemana: ""
+};
+
+// Guarda el avance en el navegador
+function guardarAvance(){
+  localStorage.setItem("ecoAvance", JSON.stringify(estado));
+}
+
+/* ==========================================================
+   3. FUNCIONES DE APOYO
+   ========================================================== */
+
+function calcularNivel(puntos){
+  let nivel = NIVELES[0];
+  for (let i = 0; i < NIVELES.length; i++){
+    if (puntos >= NIVELES[i].min){
+      nivel = NIVELES[i];
+    }
+  }
+  return nivel;
+}
+
+function indiceNivel(puntos){
+  let indice = 0;
+  for (let i = 0; i < NIVELES.length; i++){
+    if (puntos >= NIVELES[i].min){
+      indice = i;
+    }
+  }
+  return indice;
+}
+
+let temporizadorAviso = null;
+function mostrarAviso(texto){
+  const aviso = document.getElementById("aviso");
+  aviso.textContent = texto;
+  aviso.classList.add("visible");
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(function(){
+    aviso.classList.remove("visible");
+  }, 2600);
+}
+
+// Fecha de hoy como texto "2026-11-27"
+function hoyTexto(){
+  const d = new Date();
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+
+// Lunes de esta semana, como texto
+function semanaTexto(){
+  const d = new Date();
+  const dia = d.getDay();              // 0 = domingo
+  const atras = (dia === 0) ? 6 : dia - 1;
+  d.setDate(d.getDate() - atras);
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+
+// Revisa si cambió el día o la semana y limpia lo viejo
+function revisarPeriodos() {
+  const hoyTexto = new Date().toDateString();
+  const semanaActual = semanaTexto();
+
+  if (estado.ultimaHoy !== hoyTexto) {
+    estado.hechasHoy = [];
+    estado.ultimaHoy = hoyTexto;
+  }
+
+  if (estado.ultimaSemana !== semanaActual) {
+    estado.hechasSemana = [];
+    estado.ultimaSemana = semanaActual;
+  }
+}
+
+/* ==========================================================
+   4. RENDERIZADO
+   ========================================================== */
+
+function dibujarRegiones(){
+  const contenedor = document.getElementById("regiones");
+  contenedor.innerHTML = "";
+  for (let i = 0; i < REGIONES.length; i++){
+    const boton = document.createElement("button");
+    boton.textContent = REGIONES[i];
+    if (REGIONES[i] === estado.region){
+      boton.classList.add("activa");
+    }
+    boton.addEventListener("click", function(){
+      cambiarRegion(REGIONES[i]);
+    });
+    contenedor.appendChild(boton);
+  }
+}
+
+function dibujarProgreso(){
+  const nivel = calcularNivel(estado.puntos);
+  const indice = indiceNivel(estado.puntos);
+
+  document.getElementById("nombreNivel").textContent = nivel.nombre;
+  document.getElementById("textoNivel").textContent =
+    "Nivel " + (indice + 1) + " de " + NIVELES.length;
+  document.getElementById("misionesHechas").textContent =
+    estado.misionesHechas.length + " misiones";
+  document.getElementById("puntosTotales").textContent = estado.puntos;
+  document.getElementById("racha").textContent = estado.racha;
+
+  let porcentaje = 100;
+  if (indice < NIVELES.length - 1){
+    const base = NIVELES[indice].min;
+    const meta = NIVELES[indice + 1].min;
+    porcentaje = ((estado.puntos - base) / (meta - base)) * 100;
+  }
+  document.getElementById("barraProgreso").style.width = porcentaje + "%";
+
+  document.getElementById("mPlastico").textContent = estado.plastico + " g";
+  document.getElementById("mAgua").textContent = estado.agua + " L";
+  document.getElementById("mCo2").textContent = estado.co2.toFixed(2) + " kg";
+}
+
+function dibujarMisiones(){
+  const contenedor = document.getElementById("vista-misiones");
+  contenedor.innerHTML = "";
+  const lista = MISIONES[estado.region];
+
+  for (let i = 0; i < lista.length; i++){
+    const mision = lista[i];
+
+    // Se busca en la lista que corresponde a su tipo
+    const hecha = (mision.tipo === "semanal")
+      ? estado.hechasSemana.includes(mision.id)
+      : estado.hechasHoy.includes(mision.id);
+
+    const caja = document.createElement("div");
+    caja.className = "mision" + (hecha ? " hecha" : "");
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const titulo = document.createElement("div");
+    titulo.className = "titulo";
+    titulo.textContent = mision.titulo;
+
+    const detalle = document.createElement("div");
+    detalle.className = "detalle";
+    detalle.textContent = mision.detalle;
+
+    const pts = document.createElement("div");
+    pts.className = "pts";
+    const etiqueta = (mision.tipo === "semanal") ? "Semanal" : "Diaria";
+    pts.textContent = "+" + mision.pts + " pts · " + etiqueta;
+
+    info.appendChild(titulo);
+    info.appendChild(detalle);
+    info.appendChild(pts);
+
+    const boton = document.createElement("button");
+    boton.className = "btn-mision";
+    boton.textContent = hecha ? "Hecha" : "Marcar";
+    boton.disabled = hecha;
+
+    boton.addEventListener("click", function () {
+      marcarMision(mision.id, mision.tipo, mision.pts);
+    });
+
+    caja.appendChild(info);
+    caja.appendChild(boton);
+    contenedor.appendChild(caja);
+  }
+}
+
+function marcarMision(id, tipo, puntos) {
+  if (tipo === "semanal") {
+    if (estado.hechasSemana.includes(id)) return;
+    estado.hechasSemana.push(id);
+  } else {
+    if (estado.hechasHoy.includes(id)) return;
+    estado.hechasHoy.push(id);
+  }
+
+  estado.puntos += puntos;
+  estado.misionesHechas.push(id);
+
+  if (tipo === "semanal") estado.plastico += 20;
+  else estado.agua += 15;
+  estado.co2 += 0.5;
+
+  revisarLogros();
+  guardarAvance();
+  dibujarTodo();
+}
+
+function cargarAvance() {
+  const guardado = localStorage.getItem("ecoAvance");
+  if (guardado) {
+    estado = JSON.parse(guardado);
+  }
+  if (!Array.isArray(estado.hechasHoy)) estado.hechasHoy = [];
+  if (!Array.isArray(estado.hechasSemana)) estado.hechasSemana = [];
+  if (typeof estado.ultimaHoy !== "string") estado.ultimaHoy = "";
+  if (typeof estado.ultimaSemana !== "string") estado.ultimaSemana = "";
+}
+
+
+function dibujarEspecies() {
+  const contenedor = document.getElementById("vista-especies");
+  contenedor.innerHTML = "";
+  const lista = ESPECIES[estado.region];
+
+  for (let i = 0; i < lista.length; i++) {
+    const esp = lista[i];
+    const caja = document.createElement("div");
+    caja.className = "especie";
+
+    const h3 = document.createElement("h3");
+    h3.textContent = esp.nombre;
+
+    const cient = document.createElement("div");
+    cient.className = "cientifico";
+    cient.textContent = esp.cientifico;
+
+    const hab = document.createElement("p");
+    hab.textContent = "Hábitat: " + esp.habitat;
+
+    const ame = document.createElement("p");
+    ame.textContent = "Amenaza: " + esp.amenaza;
+
+    const est = document.createElement("span");
+    est.className = "etiqueta-estado";
+    est.textContent = esp.estado;
+
+    caja.appendChild(h3);
+    caja.appendChild(cient);
+    caja.appendChild(hab);
+    caja.appendChild(ame);
+    caja.appendChild(est);
+    contenedor.appendChild(caja);
+  }
+}
+
+function dibujarLogros() {
+  const contenedor = document.getElementById("vista-logros");
+  contenedor.innerHTML = "";
+
+  for (let i = 0; i < LOGROS.length; i++) {
+    const logro = LOGROS[i];
+    const obtenido = estado.logros.includes(logro.id);
+
+    const caja = document.createElement("div");
+    caja.className = "logro" + (obtenido ? " obtenido" : "");
+
+    const icono = document.createElement("div");
+    icono.className = "icono";
+    icono.textContent = logro.icono;
+
+    const texto = document.createElement("div");
+    const nombre = document.createElement("div");
+    nombre.className = "nombre";
+    nombre.textContent = logro.nombre;
+    const cond = document.createElement("div");
+    cond.className = "cond";
+    cond.textContent = logro.cond;
+
+    texto.appendChild(nombre);
+    texto.appendChild(cond);
+    caja.appendChild(icono);
+    caja.appendChild(texto);
+    contenedor.appendChild(caja);
+  }
+}
+
+function revisarLogros() {
+  for (let i = 0; i < LOGROS.length; i++) {
+    const logro = LOGROS[i];
+    if (estado.logros.includes(logro.id)) continue;
+
+    let cumple = false;
+    if (logro.tipo === "misiones") {
+      cumple = estado.misionesHechas.length >= logro.valor;
+    } else if (logro.tipo === "puntos") {
+      cumple = estado.puntos >= logro.valor;
+    } else if (logro.tipo === "regiones") {
+      cumple = estado.regionesVisitadas.length >= logro.valor;
+    }
+
+    if (cumple) {
+      estado.logros.push(logro.id);
+      mostrarAviso(logro.icono + " Logro desbloqueado: " + logro.nombre);
+    }
+  }
+}
+
+function cambiarRegion(region) {
+  estado.region = region;
+  if (!estado.regionesVisitadas.includes(region)) {
+    estado.regionesVisitadas.push(region);
+  }
+  revisarLogros();
+  guardarAvance();
+  dibujarTodo();
+}
+
+function dibujarTodo() {
+  dibujarRegiones();
+  dibujarProgreso();
+  dibujarMisiones();
+  dibujarEspecies();
+  dibujarLogros();
+}
+
+/* ============================================================
+   6. NAVEGACIÓN ENTRE PESTAÑAS
+   ============================================================ */
+
+const botonesTab = document.querySelectorAll(".tabs button");
+
+for (let i = 0; i < botonesTab.length; i++) {
+  botonesTab[i].addEventListener("click", function () {
+    const vista = this.dataset.vista;
+
+    for (let j = 0; j < botonesTab.length; j++) {
+      botonesTab[j].classList.remove("activa");
+    }
+
+    const vistas = document.querySelectorAll(".vista");
+    for (let k = 0; k < vistas.length; k++) {
+      vistas[k].classList.remove("activa");
+    }
+
+    this.classList.add("activa");
+    document.getElementById("vista-" + vista).classList.add("activa");
+  });
+}
+
+/* ============================================================
+   7. INICIO DE LA APLICACIÓN
+   ============================================================ */
+
+window.addEventListener("beforeunload", guardarAvance);
+
+revisarPeriodos();
+cargarAvance();
+dibujarTodo();
+</script>
+</body>
+</html>
+
